@@ -24,4 +24,20 @@ export class AuthService {
 
     return await this.userRepository.save(user);
   }
+
+  async login(email: string, password: string): Promise<User> {
+    // Find user by email
+    const user = await this.userRepository.findOne({ where: { email } });
+    if (!user) {
+      throw new Error('Invalid credentials');
+    }
+
+    // Verify password
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
+      throw new Error('Invalid credentials');
+    }
+
+    return user;
+  }
 }

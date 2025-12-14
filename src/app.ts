@@ -1,5 +1,5 @@
 import express from 'express';
-import { register } from './auth/auth.controller';
+import { register, login } from './auth/auth.controller';
 
 const app = express();
 
@@ -13,5 +13,6 @@ app.get('/health', (_req, res) => {
 
 // Auth routes
 app.post('/api/auth/register', register);
+app.post('/api/auth/login', login);
 
 export default app;

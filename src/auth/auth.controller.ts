@@ -3,9 +3,15 @@ import { AppDataSource } from '../config/database';
 import { User } from './user.entity';
 import { AuthService } from './auth.service';
 import { isValidEmail } from '../common/validators/email.validator';
+import { generateToken } from '../common/utils/jwt.util';
 
-const userRepository = AppDataSource.getRepository(User);
-const authService = new AuthService(userRepository);
+function getAuthService(): AuthService {
+  if (!AppDataSource.isInitialized) {
+    throw new Error('Database not initialized');
+  }
+  const userRepository = AppDataSource.getRepository(User);
+  return new AuthService(userRepository);
+}
 
 export const register = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -33,6 +39,7 @@ export const register = async (req: Request, res: Response): Promise<void> => {
     }
 
     // Register user
+    const authService = getAuthService();
     const user = await authService.register(email, password);
 
     // Return user without password
@@ -41,6 +48,38 @@ export const register = async (req: Request, res: Response): Promise<void> => {
   } catch (error) {
     if (error instanceof Error && error.message === 'Email already registered') {
       res.status(409).json({ error: 'Email already registered' });
+      return;
+    }
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+export const login = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { email, password } = req.body;
+
+    // Validation
+    if (!email) {
+      res.status(400).json({ error: 'Email is required' });
+      return;
+    }
+
+    if (!password) {
+      res.status(400).json({ error: 'Password is required' });
+      return;
+    }
+
+    // Login user
+    const authService = getAuthService();
+    const user = await authService.login(email, password);
+
+    // Generate JWT token
+    const token = generateToken(user.id, user.role);
+
+    res.status(200).json({ token });
+  } catch (error) {
+    if (error instanceof Error && error.message === 'Invalid credentials') {
+      res.status(401).json({ error: 'Invalid credentials' });
       return;
     }
     res.status(500).json({ error: 'Internal server error' });

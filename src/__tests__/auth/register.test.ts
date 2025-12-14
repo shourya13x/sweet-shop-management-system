@@ -4,18 +4,6 @@ import { AppDataSource } from '../../config/database';
 import { User } from '../../auth/user.entity';
 
 describe('POST /api/auth/register', () => {
-  beforeAll(async () => {
-    await AppDataSource.initialize();
-  });
-
-  afterAll(async () => {
-    await AppDataSource.destroy();
-  });
-
-  beforeEach(async () => {
-    const userRepository = AppDataSource.getRepository(User);
-    await userRepository.clear();
-  });
 
   it('should successfully register a new user', async () => {
     const response = await request(app)
@@ -100,18 +88,21 @@ describe('POST /api/auth/register', () => {
   });
 
   it('should hash the password before storing', async () => {
+    // Ensure clean state
+    const userRepository = AppDataSource.getRepository(User);
+    await userRepository.clear();
+
     const response = await request(app)
       .post('/api/auth/register')
       .send({
-        email: 'test@example.com',
+        email: 'hash-test@example.com',
         password: 'password123',
       });
 
     expect(response.status).toBe(201);
 
-    const userRepository = AppDataSource.getRepository(User);
     const user = await userRepository.findOne({
-      where: { email: 'test@example.com' },
+      where: { email: 'hash-test@example.com' },
     });
 
     expect(user).toBeDefined();

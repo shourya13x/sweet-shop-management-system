@@ -3,6 +3,7 @@ dist/
 coverage/
 *.db
 *.db-journal
+*-test.db
 .env
 .DS_Store
 *.log

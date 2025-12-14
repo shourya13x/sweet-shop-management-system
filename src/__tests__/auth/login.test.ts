@@ -5,6 +5,11 @@ import { User, UserRole } from '../../auth/user.entity';
 import bcrypt from 'bcrypt';
 
 describe('POST /api/auth/login', () => {
+  beforeEach(async () => {
+    // Clear users before each test for isolation
+    const userRepository = AppDataSource.getRepository(User);
+    await userRepository.clear();
+  });
 
   it('should successfully login and return JWT token', async () => {
     // Create a test user

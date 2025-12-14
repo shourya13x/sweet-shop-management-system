@@ -1,3 +1,8 @@
+import dotenv from 'dotenv';
+
+// Load environment variables before anything else
+dotenv.config();
+
 import app from './app';
 import { AppDataSource } from './config/database';
 

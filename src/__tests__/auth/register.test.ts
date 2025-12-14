@@ -4,6 +4,11 @@ import { AppDataSource } from '../../config/database';
 import { User } from '../../auth/user.entity';
 
 describe('POST /api/auth/register', () => {
+  beforeEach(async () => {
+    // Clear users before each test for isolation
+    const userRepository = AppDataSource.getRepository(User);
+    await userRepository.clear();
+  });
 
   it('should successfully register a new user', async () => {
     const response = await request(app)

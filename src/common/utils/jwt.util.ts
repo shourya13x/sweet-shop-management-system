@@ -21,3 +21,23 @@ export function generateToken(userId: string, role: UserRole): string {
     expiresIn: '1h',
   });
 }
+
+export function verifyToken(token: string): JwtPayload {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error('JWT_SECRET is not defined');
+  }
+
+  try {
+    const decoded = jwt.verify(token, secret) as JwtPayload;
+    return decoded;
+  } catch (error) {
+    if (error instanceof jwt.JsonWebTokenError) {
+      throw new Error('Invalid token');
+    }
+    if (error instanceof jwt.TokenExpiredError) {
+      throw new Error('Token expired');
+    }
+    throw new Error('Token verification failed');
+  }
+}
